@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  // words - list of words to be always considered correct
+  "words": [
+    "babylonjs",
+    "Brep",
+    "commitlint",
+    "Pinia",
+    "raycast",
+    "rushstack",
+    "shelex",
+    "stylelint",
+    "Threejs",
+    "unspaced",
+    "vuepress"
+  ]
+}
