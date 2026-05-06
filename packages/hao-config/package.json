@@ -1,0 +1,51 @@
+{
+  "name": "@hao/config",
+  "version": "1.0.0-beta.0",
+  "main": "index.js",
+  "files": [
+    "eslint",
+    "stylelint",
+    "commitlint",
+    "tsconfig",
+    "index.js"
+  ],
+  "description": "提供前端通用的配置项",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "docs:dev": "vuepress dev docs",
+    "docs:build": "vuepress build docs",
+    "prepare": "husky install",
+    "lint-staged": "lint-staged",
+    "commitlint": "commitlint"
+  },
+  "devDependencies": {
+    "@commitlint/config-conventional": "^17.7.0",
+    "@rushstack/eslint-patch": "^1.3.2",
+    "@types/jsdom": "^21.1.1",
+    "@vue/eslint-config-prettier": "^8.0.0",
+    "@vue/eslint-config-typescript": "^12.0.0",
+    "@vue/tsconfig": "^0.4.0",
+    "@vuepress/client": "2.0.0-beta.66",
+    "eslint-plugin-cypress": "^2.14.0",
+    "eslint-plugin-vue": "^9.16.1",
+    "husky": "^8.0.0",
+    "jsdom": "^22.1.0",
+    "stylelint": "^17.6.0",
+    "stylelint-config-clean-order": "^5.2.0",
+    "stylelint-config-standard-scss": "^13.0.0",
+    "stylelint-config-standard-vue": "^1.0.0",
+    "typescript": "6.0.2",
+    "vuepress": "2.0.0-beta.66"
+  },
+  "peerDependencies": {
+    "@commitlint/cli": "^17.7.1",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "stylelint": "^16.0.0"
+  },
+  "commitlint": {
+    "extends": [
+      "./commitlint"
+    ]
+  }
+}

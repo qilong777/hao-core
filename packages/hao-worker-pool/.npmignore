@@ -1,0 +1,6 @@
+# Editor directories and files
+*
+# 除了dist目录
+!dist/*
+
+

@@ -1,0 +1,12 @@
+---
+description: "@hao/gl  三维渲染包（Three.js、gl/gpu  双路径）"
+globs: "packages/hao-gl/**/*"
+alwaysApply: false
+---
+
+# @hao/gl
+
+- **Three.js**：`three` 为 peer（版本以 `package.json` 为准）；库代码需兼容既有 primitive / material / object 抽象，不要直接假设仅 WebGL 或仅 WebGPU。
+- **目录**：`core/three/gl` 与 `core/three/gpu` 为两条实现线；共享类型与接口放在 `core/base`、`common`；改动时保持两侧 API 对称或明确文档化差异。
+- **导出**：`src/index.ts` 为对外入口；新增公开符号需从合适 barrel 导出并考虑 tree-shaking 友好的导出方式。
+- **构建**：发布前在该包执行 `type-check` 与 `build`（见包内 scripts）；涉及 GLSL 或自定义材质时同步检查着色器与 TypeScript 类型是否一致。

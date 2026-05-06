@@ -1,9 +1,0 @@
-[submodule "packages/hao-config"]
-	path = packages/hao-config
-	url = D:/project/_submodule-remotes/hao-config.git
-[submodule "packages/hao-gl"]
-	path = packages/hao-gl
-	url = D:/project/_submodule-remotes/hao-gl.git
-[submodule "packages/hao-worker-pool"]
-	path = packages/hao-worker-pool
-	url = D:/project/_submodule-remotes/hao-worker-pool.git

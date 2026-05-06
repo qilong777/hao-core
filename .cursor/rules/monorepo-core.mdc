@@ -1,0 +1,12 @@
+---
+description: hao-core  monorepo  工作流（pnpm / turbo / 工作区包）
+alwaysApply: true
+---
+
+# Monorepo 基础
+
+- **包管理**：使用 `pnpm`（仓库指定 `pnpm@10.x`），不要用 npm/yarn 安装依赖。
+- **工作区**：`pnpm-workspace.yaml` 包含 `packages/*`；内部依赖用 `workspace:^` 引用 `@hao/*` 包。
+- **构建**：根目录 `pnpm build` 走 `turbo run build`；子包 `build` 可能依赖上游包的 `dist`，改 API 时注意 `turbo.json` 的 `dependsOn: ["^build"]`。
+- **Lint / 提交**：ESLint、Stylelint、Commitlint 由 `@hao/config` 统一扩展；除非任务明确要求，否则不要私自绕过或复制一份配置到各包。
+- **改动范围**：优先只改当前任务涉及的包与文件；避免无关包的大范围格式化。

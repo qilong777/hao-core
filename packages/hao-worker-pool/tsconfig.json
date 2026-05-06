@@ -1,0 +1,11 @@
+{
+  "include": ["src", "tests"],
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.vitest.json"
+    }
+  ]
+}

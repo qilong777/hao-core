@@ -1,0 +1,4 @@
+{
+  "extends": ["./tsconfig.lib.json", "@hao/config/tsconfig/vue/tsconfig.vitest.json"],
+  "include": ["./src/**/*", "./tests/**/*"]
+}

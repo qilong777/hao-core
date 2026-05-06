@@ -1,0 +1,27 @@
+{
+  "language": "en",
+  // words - list of words to be always considered correct
+  "words": [
+    "AABB",
+    "Babylonjs",
+    "brep",
+    "breps",
+    "clearcoat",
+    "commitlint",
+    "glsl",
+    "GLTF",
+    "GTLF",
+    "inversify",
+    "matcap",
+    "metalness",
+    "OOBB",
+    "Phong",
+    "Pinia",
+    "polybooljs",
+    "rushstack",
+    "shelex",
+    "stylelint",
+    "Threejs",
+    "vuepress"
+  ]
+}

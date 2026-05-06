@@ -1,0 +1,13 @@
+---
+description: TypeScript / TSX  编码与验证约定
+globs: '**/*.{ts,tsx}'
+alwaysApply: false
+---
+
+# TypeScript
+
+- **类型**：新代码优先显式类型与 `interface`/`type` 导出约定，避免滥用 `any`；公共 API 保持可读的命名。
+- **导入**：与所在包 `tsconfig` 的路径别名一致（例如 `@hao/gl` 内可能使用 `@/` 映射到 `src`）；不要引入循环依赖。
+- **测试**：有 `vitest.config.ts` 的包，逻辑变更应补充或更新 `*.spec.ts`，在对应包目录执行测试脚本（以该包 `package.json` 的 `test:*` 为准）。
+- **风格**：与现有文件一致（命名、文件组织、`export` 方式）；不做与任务无关的重命名或目录大挪移。
+- **代码规范**：生成的代码要符合项目配置的eslint、prettier规范，import需要organizeImports。

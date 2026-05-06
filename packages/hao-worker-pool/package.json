@@ -1,0 +1,73 @@
+{
+  "name": "@hao/worker-pool",
+  "version": "1.0.0-beta.0",
+  "packageManager": "pnpm@10.33.0",
+  "description": "提供库模板",
+  "author": "廖奕浩",
+  "main": "dist/index.cjs.js",
+  "types": "dist/index.d.ts",
+  "module": "dist/index.es.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.es.js",
+      "require": "./dist/index.cjs.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "license": "ISC",
+  "scripts": {
+    "dev": "cross-env vite --host",
+    "build": "run-p type-check build-only",
+    "type-check": "vue-tsc --noEmit -p tsconfig.lib.json --composite false",
+    "build-only": "vite build --config vite.config.lib.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs:dev": "vuepress dev docs",
+    "docs:build": "vuepress build docs",
+    "prepare": "husky install",
+    "lint-staged": "lint-staged",
+    "commitlint": "commitlint"
+  },
+  "peerDependencies": {},
+  "dependencies": {
+    "comlink": "^4.4.2"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^17.7.1",
+    "@hao/config": "workspace:^",
+    "@vitejs/plugin-vue": "^6.0.5",
+    "@vitejs/plugin-vue-jsx": "^5.1.5",
+    "@vitest/coverage-istanbul": "^4.1.2",
+    "@vue/test-utils": "^2.4.6",
+    "@vue/tsconfig": "^0.9.1",
+    "@vuepress/client": "2.0.0-rc.2",
+    "cross-env": "^10.1.0",
+    "eslint": "^8.0.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "npm-run-all": "^4.1.5",
+    "prettier": "^3.0.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.3",
+    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-istanbul": "^8.0.0",
+    "vitest": "^4.1.2",
+    "vue-tsc": "^3.2.6",
+    "vuepress": "2.0.0-beta.66"
+  },
+  "lint-staged": {
+    "*.{vue,js,jsx,cjs,mjs,ts,tsx,cts,mts}": [
+      "eslint --fix"
+    ]
+  },
+  "commitlint": {
+    "extends": [
+      "@hao/config/commitlint"
+    ]
+  },
+  "eslintConfig": {
+    "extends": [
+      "./node_modules/@hao/config/eslint"
+    ]
+  }
+}

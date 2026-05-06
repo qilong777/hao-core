@@ -1,0 +1,14 @@
+{
+  "extends": "@hao/config/tsconfig/vue/tsconfig.json",
+  "include": ["env/env.d.ts", "stage/**/*.ts", "stage/**/*.vue", "src/**/*"],
+  "compilerOptions": {
+    "composite": true,
+    "paths": {
+      "stage/*": ["./stage/*"],
+      "@/*": ["./src/*"],
+      "@hao/gl": ["./src/index"]
+    },
+    "types": ["node"]
+  },
+  "references": []
+}

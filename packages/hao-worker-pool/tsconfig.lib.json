@@ -1,0 +1,15 @@
+{
+  "extends": "@hao/config/tsconfig/lib/tsconfig.json",
+  "include": ["src/**/*", "tests"],
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "composite": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
