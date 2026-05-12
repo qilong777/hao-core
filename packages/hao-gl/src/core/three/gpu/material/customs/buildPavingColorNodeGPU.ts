@@ -1,19 +1,5 @@
-import {
-  cos,
-  float,
-  floor,
-  fract,
-  If,
-  min,
-  mod,
-  sin,
-  texture,
-  uniform,
-  uv,
-  vec2,
-  vec4,
-} from 'three/tsl';
 import { Texture, Vector2 } from 'three';
+import { cos, float, floor, fract, min, mod, sin, texture, uniform, uv, vec2 } from 'three/tsl';
 
 /**
  * 与原 GLSL pavingBasic.frag.glsl 保持一致的输入 uniforms 形状：
@@ -63,8 +49,10 @@ function pickTexture(u?: { value: Texture }): Texture {
  *      此处用等价的网格线距离近似（视觉等同矩形瓦片场景）。
  */
 export function buildPavingColorNodeGPU(uniforms: IRawPavingUniforms) {
-  // 创建 TSL uniform 节点：实际值由 raw uniforms.value 提供，外部 mutate value 时需调用 .value 写入
-  // float / vec2 类型的 uniform 都可由 TSL 自动推断
+  // 使用 condition.select(a, b) 代替 If()/toVar().assign()：If 依赖 TSL currentStack，
+  // 在 colorNode 于材质构造阶段参与构图时可能尚未建立 stack，会抛
+  // "Cannot read properties of null (reading 'If')"。select 为表达式节点，无此限制。
+
   const uPavingMethod = uniform(uniforms.pavingMethod?.value ?? 1, 'float');
   const uPosition = uniform(uniforms.position?.value ?? new Vector2(0, 0));
   const uRotation = uniform(uniforms.rotation?.value ?? 0, 'float');
@@ -73,20 +61,16 @@ export function buildPavingColorNodeGPU(uniforms: IRawPavingUniforms) {
   const uMapCount = uniform(uniforms.mapCount?.value ?? 1, 'float');
   const uGapWidth = uniform(uniforms.gapWidth?.value ?? 0, 'float');
 
-  // 贴图取一次引用即可：texture(...) 内部使用 TextureNode，与渲染管线解耦；
-  // 若业务需要换贴图，可外部直接修改 uniforms.mapN.value 后重建材质
   const map0Tex = texture(pickTexture(uniforms.map0));
   const map1Tex = texture(pickTexture(uniforms.map1));
   const map2Tex = texture(pickTexture(uniforms.map2));
   const map3Tex = texture(pickTexture(uniforms.map3));
   const gapTex = texture(pickTexture(uniforms.gapMap));
 
-  // 进入 TSL setup：worldPos = uv 空间坐标
   const worldPos = uv();
 
   const c = cos(uRotation);
   const s = sin(uRotation);
-  // 局部坐标 = R(-θ) * (worldPos - position)
   const dx = worldPos.x.sub(uPosition.x);
   const dy = worldPos.y.sub(uPosition.y);
   const localX = c.mul(dx).add(s.mul(dy));
@@ -96,27 +80,20 @@ export function buildPavingColorNodeGPU(uniforms: IRawPavingUniforms) {
   const yTimes = localY.div(uRepeatWidth);
   const row = floor(yTimes);
 
-  // splitTime: pavingMethod==2 → 2，==3 → 3，其余 → 1
-  const splitTime = float(1).toVar();
-  If(uPavingMethod.equal(float(2)), () => {
-    splitTime.assign(float(2));
-  });
-  If(uPavingMethod.equal(float(3)), () => {
-    splitTime.assign(float(3));
-  });
+  // splitTime: pavingMethod==3 → 3，==2 → 2，否则 1
+  const splitTime = uPavingMethod
+    .equal(float(3))
+    .select(float(3), uPavingMethod.equal(float(2)).select(float(2), float(1)));
 
   const xOffsetTime = mod(row, splitTime).div(splitTime);
   const col = floor(xTimes.sub(xOffsetTime));
 
-  // 伪随机索引：sin(dot) * 大常数 → floor → mod，与 GLSL 风格一致
   const dt = vec2(col, row).dot(vec2(12.9898, 78.233));
   const sn = mod(dt, 3.14);
   const rand = floor(sin(sn).mul(43758.5453));
-  // mapCount 限制在 [1, 4]
   const usableMapCount = min(uMapCount, float(4));
   const idx = mod(rand, usableMapCount);
 
-  // 缝隙近似：到最近网格线距离 < gapWidth/2 即视作缝隙
   const halfGap = uGapWidth.mul(0.5);
   const fX = fract(xTimes);
   const fY = fract(yTimes);
@@ -124,24 +101,12 @@ export function buildPavingColorNodeGPU(uniforms: IRawPavingUniforms) {
   const distToBorderY = min(fY, float(1).sub(fY));
   const isOnBorder = distToBorderX.lessThan(halfGap).or(distToBorderY.lessThan(halfGap));
 
-  // 最终颜色：根据是否在缝隙 + 随机索引选 4 张贴图之一
-  const color = vec4(0, 0, 0, 1).toVar();
-  If(isOnBorder, () => {
-    color.assign(gapTex);
-  }).Else(() => {
-    If(idx.lessThan(float(1)), () => {
-      color.assign(map0Tex);
-    })
-      .ElseIf(idx.lessThan(float(2)), () => {
-        color.assign(map1Tex);
-      })
-      .ElseIf(idx.lessThan(float(3)), () => {
-        color.assign(map2Tex);
-      })
-      .Else(() => {
-        color.assign(map3Tex);
-      });
-  });
+  const tileColor = idx
+    .lessThan(float(1))
+    .select(
+      map0Tex,
+      idx.lessThan(float(2)).select(map1Tex, idx.lessThan(float(3)).select(map2Tex, map3Tex)),
+    );
 
-  return color;
+  return isOnBorder.select(gapTex, tileColor);
 }

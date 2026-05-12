@@ -25,7 +25,6 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import Stats from 'three/examples/jsm/libs/stats.module.js';
 import { ThreeDCanvas } from '../../services/canvas/ThreeDCanvas';
 import { ThreeDGpuCanvas } from '../../services/canvas/ThreeDGpuCanvas';
 import { gridFragmentShader, gridVertexShader } from '../../services/glsl/grid.glsl';
@@ -36,8 +35,8 @@ export interface IInitOptions {
 
 let gl = createGl();
 
-const stats = new Stats();
-document.body.appendChild(stats.dom);
+// const stats = new Stats();
+// document.body.appendChild(stats.dom);
 
 function addLight(root: IContainer) {
   const ambient = new AmbientLight(0xffffff);
@@ -440,9 +439,6 @@ export function init(container: HTMLElement, options: IInitOptions = {}) {
   const isGpu = glType === GLType.ThreejsGPU;
   const canvas = isGpu ? new ThreeDGpuCanvas(new Scene()) : new ThreeDCanvas(new Scene());
   canvas.mount(container);
-  canvas.onAfterRender(() => {
-    stats.update();
-  });
 
   canvas.getCamera().zoom = 0.1;
 

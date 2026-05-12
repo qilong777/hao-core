@@ -50,11 +50,11 @@ function addLight(root: IContainer) {
 }
 
 export async function init(container: HTMLElement, options: IInitOptions = {}) {
-  const GLType = options.GLType ?? GLType.ThreejsGL;
+  const glType = options.GLType ?? GLType.ThreejsGL;
   // 每个页面使用独立的 gl 实例，避免 GL/GPU 之间的状态串扰
-  const gl = createGl(GLType);
+  const gl = createGl(glType);
 
-  const isGpu = GLType === GLType.ThreejsGPU;
+  const isGpu = glType === GLType.ThreejsGPU;
   const canvas = isGpu ? new ThreeDGpuCanvas(new Scene()) : new ThreeDCanvas(new Scene());
   canvas.mount(container);
 
@@ -183,24 +183,22 @@ export async function init(container: HTMLElement, options: IInitOptions = {}) {
     },
   };
 
-  const mapMap: Record<string, ITextureParams<TextureType.Image>> = {};
-  async function createShape({ rotation }: { rotation: number }) {
-    await Promise.all(
-      [
-        'https://dlz-private-test2-1312190317.cos.ap-guangzhou.myqcloud.com/upload/library/material/texture-FMB0502(P)M-0.png',
-      ].map(async (url, index) => {
-        const key = 'map' + index;
-        mapMap[key] = {
-          type: TextureType.Image,
-          options: {
-            url,
-            magFilter: LinearFilter,
-            minFilter: LinearMipmapNearestFilter,
-            colorSpace: 'srgb',
-          },
-        };
-      }),
-    );
+  const mapMap: Record<string, ITextureParams<TextureType.Image> & { useTextureManager: true }> =
+    {};
+  function createShape({ rotation }: { rotation: number }) {
+    ['/textures/tile1.jpg'].forEach((url, index) => {
+      const key = 'map' + index;
+      mapMap[key] = {
+        type: TextureType.Image,
+        useTextureManager: true,
+        options: {
+          url,
+          magFilter: LinearFilter,
+          minFilter: LinearMipmapNearestFilter,
+          colorSpace: 'srgb',
+        },
+      };
+    });
     const repeatLength = 800;
     const repeatWidth = 800;
 
@@ -221,8 +219,9 @@ export async function init(container: HTMLElement, options: IInitOptions = {}) {
           uniforms: {
             gapMap: {
               type: TextureType.Image,
+              useTextureManager: true,
               options: {
-                url: 'https://dlz-private-test2-1312190317.cos.ap-guangzhou.myqcloud.com/upload/library/material/texture-5653cb57-6228-bb8c-35a8-78a811efdc38-0.png',
+                url: '/textures/tile2.gif',
                 magFilter: NearestFilter,
                 minFilter: NearestFilter,
               },
@@ -232,7 +231,7 @@ export async function init(container: HTMLElement, options: IInitOptions = {}) {
             position: new Vector2(100, 100),
             rotation,
             pavingMethod: paving.pavingMethod,
-            gapWidth: 1.5,
+            gapWidth: 3,
             polygon: [
               new Vector2(0, 0),
               new Vector2(0, repeatWidth),
@@ -249,7 +248,7 @@ export async function init(container: HTMLElement, options: IInitOptions = {}) {
     );
   }
 
-  const shape = await createShape({
+  const shape = createShape({
     rotation: 0,
   });
 
@@ -273,7 +272,7 @@ export async function init(container: HTMLElement, options: IInitOptions = {}) {
         map: {
           type: TextureType.Image,
           options: {
-            url: 'https://dlz-private-test2-1312190317.cos.ap-guangzhou.myqcloud.com/upload/library/material/texture-SHDYXM 1201-0.png',
+            url: '/textures/tile2.gif',
             magFilter: LinearFilter,
             minFilter: LinearMipmapNearestFilter,
           },

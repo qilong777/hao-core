@@ -46,6 +46,8 @@ const modeOptions = [
 const navItems = [
   { name: 'home', label: 'Home' },
   { name: 'paving', label: 'Paving' },
+  { name: 'prismStress', label: 'prismStress' },
+  { name: 'prismInstancedStress', label: '100k Instanced' },
   { name: 'shaderPaving', label: 'ShaderPaving' },
 ];
 
@@ -69,10 +71,12 @@ function onModeChange(value: string | number | boolean) {
   position: relative;
 
   display: flex;
+  flex: 1;
   flex-direction: column;
 
   width: 100%;
   height: 100%;
+  min-height: 0;
 }
 
 .app-header {
@@ -117,8 +121,11 @@ function onModeChange(value: string | number | boolean) {
 }
 
 .app-main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+
   width: 100%;
-  height: 100%;
+  min-height: 0;
 }
 </style>

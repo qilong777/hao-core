@@ -47,11 +47,11 @@ function addLight(root: IContainer) {
 }
 
 export async function init(container: HTMLElement, options: IInitOptions = {}) {
-  const GLType = options.GLType ?? GLType.ThreejsGL;
+  const glType = options.GLType ?? GLType.ThreejsGL;
   // 每个页面使用独立的 gl 实例，避免 GL/GPU 之间的状态串扰
-  const gl = createGl(GLType);
+  const gl = createGl(glType);
 
-  const isGpu = GLType === GLType.ThreejsGPU;
+  const isGpu = glType === GLType.ThreejsGPU;
   const canvas = isGpu ? new ThreeDGpuCanvas(new Scene()) : new ThreeDCanvas(new Scene());
   canvas.mount(container);
 
@@ -151,9 +151,7 @@ export async function init(container: HTMLElement, options: IInitOptions = {}) {
               unit: '片',
               unitPrice: null,
               editEnabled: true,
-              texturePaper: [
-                'https://dlz-private-test-1312190317.cos.ap-guangzhou.myqcloud.com/upload/library/material/8FMB100699PM.png',
-              ],
+              texturePaper: ['/textures/tile2.gif'],
             },
           },
         ];

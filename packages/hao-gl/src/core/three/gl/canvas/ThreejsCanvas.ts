@@ -122,8 +122,9 @@ export abstract class ThreejsCanvas implements ICanvas {
   }
   dispose() {
     this.resizeObserver?.disconnect();
-    this.renderer.dispose();
+    // 与 WebGPU 侧一致：先释放场景内资源，再销毁渲染器，避免材质 dispose 时渲染器已 teardown。
     ThreeUtils.disposeChildren(this.scene);
+    this.renderer.dispose();
   }
   resize(width: number, height: number) {
     this.width = width;

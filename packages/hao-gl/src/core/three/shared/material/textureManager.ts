@@ -112,13 +112,23 @@ class ImageTextureInstanceManager extends BaseTextureInstanceManager<TextureType
     const texture = new coreTextures[type]() as TextureInstance<TextureType.Image>;
     for (const key in options) {
       if (key === 'url') {
-        const source = loader.load(options[key] as string, () => {
-          this.onLoaded(texture);
-        });
+        const url = options[key] as string;
+        const source = loader.load(
+          url,
+          () => {
+            // 必须在 image 解码完成后再上传 GPU，否则 WebGLRenderer 会报 incomplete
+            texture.needsUpdate = true;
+            this.onLoaded(texture);
+          },
+          undefined,
+          () => {
+            LogUtils.warn(`贴图加载失败: ${url}`);
+          },
+        );
         texture.image = source;
-        texture.needsUpdate = true;
         continue;
       }
+      texture.needsUpdate = true;
       (texture as any)[key] = (options as any)[key];
     }
     return texture;

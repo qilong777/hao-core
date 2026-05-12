@@ -14,8 +14,9 @@ import { ThreeUtils } from '../../shared/utils/three.utils';
  */
 export abstract class ThreejsCanvasGPU implements ICanvas {
   private resizeObserver?: ResizeObserver;
-  protected width!: number;
-  protected height!: number;
+  /** 未 layout 完成前可能为 0；禁止对 WebGPU 调用 setSize(0,0) 或 render，否则会创建非法 depth/swapchain */
+  protected width = 0;
+  protected height = 0;
 
   protected _needsRender: boolean = false;
   public get needsRender(): boolean {
@@ -66,11 +67,16 @@ export abstract class ThreejsCanvasGPU implements ICanvas {
   mount(container: HTMLElement): void {
     this.unmount();
     container.appendChild(this.renderer.domElement);
-    this.resizeObserver = new ResizeObserver(() => {
+    const applyResize = () => {
       this.resize(container.offsetWidth, container.offsetHeight);
-    });
+    };
+    this.resizeObserver = new ResizeObserver(applyResize);
     this.resizeObserver.observe(container);
-    this.resize(container.offsetWidth, container.offsetHeight);
+    applyResize();
+    // 首帧容器常为 0×0（flex 链未结算），下一帧再量一次避免 Dawn 报空纹理
+    requestAnimationFrame(() => {
+      applyResize();
+    });
   }
 
   unmount(): void {
@@ -101,13 +107,17 @@ export abstract class ThreejsCanvasGPU implements ICanvas {
   }
 
   render(): void {
-    if (this.needsRender) {
-      this.beforeRenderCbList.forEach(cb => cb(this));
-      // WebGPURenderer.render 同样接受 (scene, camera) 签名
-      this.renderer.render(this.scene, this.camera);
-      this.afterRenderCbList.forEach(cb => cb(this));
-      this.needsRender = false;
+    if (!this.needsRender) {
+      return;
     }
+    if (this.width < 1 || this.height < 1) {
+      return;
+    }
+    this.beforeRenderCbList.forEach(cb => cb(this));
+    // WebGPURenderer.render 同样接受 (scene, camera) 签名
+    this.renderer.render(this.scene, this.camera);
+    this.afterRenderCbList.forEach(cb => cb(this));
+    this.needsRender = false;
   }
 
   setVisible(visible: boolean): void {
@@ -145,23 +155,30 @@ export abstract class ThreejsCanvasGPU implements ICanvas {
   }
   dispose() {
     this.resizeObserver?.disconnect();
-    this.renderer.dispose();
+    // 必须先拆掉场景里的 NodeMaterial / 纹理等，再 dispose 渲染器。
+    // 若先 renderer.dispose()，WebGPU 后端已释放管线缓存，材质 dispose 可能访问 undefined（如 usedTimes）抛错。
     ThreeUtils.disposeChildren(this.scene);
+    this.renderer.dispose();
   }
   resize(width: number, height: number) {
-    this.width = width;
-    this.height = height;
-    this.renderer.setSize(width, height);
+    const w = Math.max(0, Math.floor(width));
+    const h = Math.max(0, Math.floor(height));
+    if (w < 1 || h < 1) {
+      return;
+    }
+    this.width = w;
+    this.height = h;
+    this.renderer.setSize(w, h);
 
     if ((this.camera as any).isOrthographicCamera) {
       const camera = this.camera as OrthographicCamera;
-      camera.top = height / 2;
-      camera.bottom = -height / 2;
-      camera.left = -width / 2;
-      camera.right = width / 2;
+      camera.top = h / 2;
+      camera.bottom = -h / 2;
+      camera.left = -w / 2;
+      camera.right = w / 2;
     } else {
       const camera = this.camera as PerspectiveCamera;
-      camera.aspect = width / height;
+      camera.aspect = w / h;
     }
     this.camera.updateProjectionMatrix();
     this.needsRender = true;
